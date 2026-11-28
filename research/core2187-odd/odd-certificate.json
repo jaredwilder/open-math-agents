@@ -1,0 +1,19 @@
+{
+  "mode": "odd",
+  "complete": true,
+  "partitions": 2353,
+  "cutoff": "1267650600228229401496703205376",
+  "windows": 18204054,
+  "over": 289859,
+  "under": 7435971,
+  "reserve": 0,
+  "branches": 7725829,
+  "maxbits": 73,
+  "kernel": {
+    "soundness": "accepted locally",
+    "initial": "accepted locally",
+    "checkpoint89": "accepted locally",
+    "fullReplay": "not completed",
+    "officialVerdict": "none"
+  }
+}
