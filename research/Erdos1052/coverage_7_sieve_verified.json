@@ -1,0 +1,100 @@
+{
+  "source": "V41Branch-c93e.lean",
+  "source_sha256": "7368a29a94e911500deef1bf1572512a861cfb09d594308c794e428a867bc635",
+  "interval": "even m with 2 <= m <= 1000000",
+  "verified_class_count": 22,
+  "even_candidates": 500000,
+  "excluded_candidates": 181765,
+  "remaining_candidates": 318235,
+  "excluded_fraction": 0.36353,
+  "classes": [
+    {
+      "modulus": 12,
+      "forbidden_remainder": 6
+    },
+    {
+      "modulus": 20,
+      "forbidden_remainder": 10
+    },
+    {
+      "modulus": 44,
+      "forbidden_remainder": 22
+    },
+    {
+      "modulus": 48,
+      "forbidden_remainder": 24
+    },
+    {
+      "modulus": 72,
+      "forbidden_remainder": 36
+    },
+    {
+      "modulus": 152,
+      "forbidden_remainder": 76
+    },
+    {
+      "modulus": 156,
+      "forbidden_remainder": 78
+    },
+    {
+      "modulus": 180,
+      "forbidden_remainder": 90
+    },
+    {
+      "modulus": 236,
+      "forbidden_remainder": 118
+    },
+    {
+      "modulus": 292,
+      "forbidden_remainder": 146
+    },
+    {
+      "modulus": 340,
+      "forbidden_remainder": 170
+    },
+    {
+      "modulus": 348,
+      "forbidden_remainder": 174
+    },
+    {
+      "modulus": 384,
+      "forbidden_remainder": 192
+    },
+    {
+      "modulus": 408,
+      "forbidden_remainder": 204
+    },
+    {
+      "modulus": 436,
+      "forbidden_remainder": 218
+    },
+    {
+      "modulus": 460,
+      "forbidden_remainder": 230
+    },
+    {
+      "modulus": 468,
+      "forbidden_remainder": 234
+    },
+    {
+      "modulus": 472,
+      "forbidden_remainder": 236
+    },
+    {
+      "modulus": 492,
+      "forbidden_remainder": 246
+    },
+    {
+      "modulus": 564,
+      "forbidden_remainder": 282
+    },
+    {
+      "modulus": 576,
+      "forbidden_remainder": 288
+    },
+    {
+      "modulus": 660,
+      "forbidden_remainder": 330
+    }
+  ]
+}
