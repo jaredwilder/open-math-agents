@@ -383,3 +383,233 @@ theorem two_budget_surplus (m : ℕ) (P : Finset ℕ)
   have hbudget := two_budget m P hm hP E
   omega
 #print axioms two_budget_surplus
+
+private theorem prime_seed_forces_P (m : ℕ) (P : Finset ℕ) (q : ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (hq : q.Prime) (hq2 : q≠2) (hq3 : q≠3)
+    (hseed : q∣2^m+1)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : q∈P := by
+  have hL : q ∣ (2^m+1)*(1+3^764)*∏p∈P,(p+1) :=
+    dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hseed _) _
+  have hR : q ∣ 2^(m+1)*3^764*(∏p∈P,p) :=
+    (congrArg (fun x :ℕ => q∣x) E).mp hL
+  have hpP : q∣∏p∈P,p := by
+    rcases (hq.dvd_mul).mp hR with h | h
+    · rcases (hq.dvd_mul).mp h with ha | hb
+      · have hd :q∣2 := hq.dvd_of_dvd_pow ha
+        have he : q=2 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 2)).mp hd
+        exact False.elim (hq2 he)
+      · have hd :q∣3 := hq.dvd_of_dvd_pow hb
+        have he : q=3 := (Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3)).mp hd
+        exact False.elim (hq3 he)
+    · exact h
+  obtain ⟨p,hp,hd⟩ := prime_dvd_finset_prod_nat hq hpP
+  have heq : q=p := (Nat.prime_dvd_prime_iff_eq hq (hP p hp).1).mp hd
+  simpa [heq] using hp
+
+private theorem thirteen_div_seed (m : ℕ) (hmod :m%12=6) :13∣2^m+1 := by
+  have h12 : 2^12%13=1 := by decide
+  have h6 : 2^6%13=12 := by decide
+  have he :m=12*(m/12)+6 := by omega
+  apply Nat.dvd_of_mod_eq_zero
+  rw [he,pow_add,pow_mul,Nat.add_mod,Nat.mul_mod,Nat.pow_mod,h12,h6]
+  norm_num
+
+private theorem no_m_6mod12 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%12≠6 := by
+  intro hm
+  have h13P : 13∈P := prime_seed_forces_P m P 13 hP
+    (by norm_num) (by norm_num) (by norm_num) (thirteen_div_seed m hm) E
+  have h := seven_unique_donor m P hP E 13 h13P (by norm_num)
+  norm_num at h
+#print axioms no_m_6mod12
+
+private theorem forbidden_binary_residue (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p))
+    (q t : ℕ) (hq : q.Prime) (hq2 : q≠2) (hq3 : q≠3)
+    (hne : q≠41) (hseven :7∣q+1)
+    (ht :0<t) (hperiod :2^(2*t)%q=1) (hhalf :2^t%q=q-1) :
+    m%(2*t)≠t := by
+  intro hm
+  have he : m=(2*t)*(m/(2*t))+t := by
+    have hsum := Nat.mod_add_div m (2*t)
+    omega
+  have hdiv :q∣2^m+1 := by
+    apply Nat.dvd_of_mod_eq_zero
+    rw [he,pow_add,pow_mul,Nat.add_mod,Nat.mul_mod,Nat.pow_mod,hperiod,hhalf]
+    have hq2le :2≤q := hq.two_le
+    simp [Nat.mod_eq_of_lt (by omega : 1 < q),
+      Nat.mod_eq_of_lt (by omega : q - 1 < q),
+      Nat.sub_add_cancel (by omega : 1 ≤ q)]
+  have hqP :q∈P := prime_seed_forces_P m P q hP hq hq2 hq3 hdiv E
+  have heq :q=41 := seven_unique_donor m P hP E q hqP hseven
+  exact hne heq
+#print axioms forbidden_binary_residue
+
+private theorem no_m_22mod44 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%44≠22 := by
+  exact forbidden_binary_residue m P hP E 2113 22
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+#print axioms no_m_22mod44
+
+private theorem no_m_24mod48 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%48≠24 := by
+  exact forbidden_binary_residue m P hP E 97 24
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_36mod72 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%72≠36 := by
+  exact forbidden_binary_residue m P hP E 433 36
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_76mod152 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%152≠76 := by
+  exact forbidden_binary_residue m P hP E 1217 76
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_78mod156 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%156≠78 := by
+  exact forbidden_binary_residue m P hP E 3121 78
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_90mod180 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%180≠90 := by
+  exact forbidden_binary_residue m P hP E 181 90
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_118mod236 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%236≠118 := by
+  exact forbidden_binary_residue m P hP E 3541 118
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_146mod292 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%292≠146 := by
+  exact forbidden_binary_residue m P hP E 293 146
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_170mod340 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%340≠170 := by
+  exact forbidden_binary_residue m P hP E 1021 170
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_174mod348 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%348≠174 := by
+  exact forbidden_binary_residue m P hP E 349 174
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_192mod384 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%384≠192 := by
+  exact forbidden_binary_residue m P hP E 769 192
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_204mod408 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%408≠204 := by
+  exact forbidden_binary_residue m P hP E 8161 204
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_218mod436 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%436≠218 := by
+  exact forbidden_binary_residue m P hP E 5669 218
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_230mod460 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%460≠230 := by
+  exact forbidden_binary_residue m P hP E 461 230
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_234mod468 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%468≠234 := by
+  exact forbidden_binary_residue m P hP E 7489 234
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_236mod472 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%472≠236 := by
+  exact forbidden_binary_residue m P hP E 1889 236
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_246mod492 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%492≠246 := by
+  exact forbidden_binary_residue m P hP E 2953 246
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_282mod564 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%564≠282 := by
+  exact forbidden_binary_residue m P hP E 5641 282
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_288mod576 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%576≠288 := by
+  exact forbidden_binary_residue m P hP E 3457 288
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_330mod660 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%660≠330 := by
+  exact forbidden_binary_residue m P hP E 8581 330
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+#print axioms no_m_330mod660
