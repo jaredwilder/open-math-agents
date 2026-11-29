@@ -646,11 +646,6 @@ theorem root19aPrime : Nat.Prime 1209139201 := by
             try decide +kernel
       have l13 : (31 : ZMod 1209139201)^12300 = 383826708 := by
         calc
-          (31 : ZMod 1209139201)^12300 = (31 : ZMod 1209139201)^(6150*2+0) := congrArg (fun z : ℕ => (31 : ZMod 1209139201)^z) ( _ = _ := by
-            rw [pow_add, pow_mul, l11]
-            try decide +kernel
-      have l13 : (31 : ZMod 1209139201)^12300 = 383826708 := by
-        calc
           (31 : ZMod 1209139201)^12300 = (31 : ZMod 1209139201)^(6150*2+0) := congrArg (fun z : ℕ => (31 : ZMod 1209139201)^z) (by norm_num)
           _ = _ := by
             rw [pow_add, pow_mul, l12]
@@ -1243,10 +1238,6 @@ theorem root19bPrime : Nat.Prime 29616504833 := by
     have l19 : (3 : ZMod 29616504833)^903824 = 28918381713 := by
       calc
         (3 : ZMod 29616504833)^903824 = (3 : ZMod 29616504833)^(451912*2+0) := congrArg (fun z : ℕ => (3 : ZMod 29616504833)^z) (by norm_num)
-        _ = _ := by
-          rw [pow_add, pow_mul, l18]
-          try decide +kernel
-    have l20 : (3 : ZMod 29616504833)^1807648 = 23)^(451912*2+0) := congrArg (fun z : ℕ => (3 : ZMod 29616504833)^z) (by norm_num)
         _ = _ := by
           rw [pow_add, pow_mul, l18]
           try decide +kernel
@@ -1860,12 +1851,6 @@ theorem prime1671522942977 : Nat.Prime 1671522942977 := by
   have b17 : (3 : ZMod 1671522942977)^199261 = 1006631187418 := by
     calc
       (3 : ZMod 1671522942977)^199261 = (3 : ZMod 1671522942977)^(99630*2+1) := congrArg (fun z : ℕ => (3 : ZMod 1671522942977)^z) (by norm_num)
-      _ = _ := by
-        rw [pow_add, pow_mul, b16]
-        decide +kernel
-  have b18 : (3 : ZMod 1671522942977)^398522 = 1062214280826 := by
-    calc
-      (3 : ZMod 1671522942977)^398522 = (3 : ZMod 1671522971522942977)^(99630*2+1) := congrArg (fun z : ℕ => (3 : ZMod 1671522942977)^z) (by norm_num)
       _ = _ := by
         rw [pow_add, pow_mul, b16]
         decide +kernel
