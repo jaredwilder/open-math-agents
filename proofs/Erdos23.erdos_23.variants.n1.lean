@@ -1,72 +1,42 @@
 import FormalConjectures.ErdosProblems.«23»
 
-/-!
-Five-vertex case of Erdos Problem 23, via a kernel-checked finite coloring certificate.
-Credit: @AminAhantab. This shortens an existing proof of a known special case.
-The ten bits encode the unordered edges; the ten triples encode every possible triangle.
--/
+/-! A compact version of the published neighborhood-cut proof. Two monochromatic
+edges must both avoid a vertex and two of its neighbors, so their unordered
+endpoints lie in the same pair. If no vertex has two neighbors, orient each
+matching edge from its smaller endpoint to its larger one. -/
 
-namespace OMA.Five
-
-def pairs : Fin 10 → Fin 5 × Fin 5 :=
-  ![(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)]
-
-def triples : Fin 10 → Fin 10 × Fin 10 × Fin 10 :=
-  ![(0, 1, 4), (0, 2, 5), (0, 3, 6), (1, 2, 7), (1, 3, 8),
-    (2, 3, 9), (4, 5, 7), (4, 6, 8), (5, 6, 9), (7, 8, 9)]
-
-def TriangleFree (b : Fin 10 → Bool) : Prop :=
-  ∀ t, ¬ (b (triples t).1 = true ∧ b (triples t).2.1 = true ∧
-    b (triples t).2.2 = true)
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-lemma certificate : ∀ b : Fin 10 → Bool, TriangleFree b →
-    ∃ c : Fin 5 → Fin 2, ∃ k : Fin 10, ∀ e : Fin 10,
-      b e = true → c (pairs e).1 = c (pairs e).2 → e = k := by
-  unfold TriangleFree
-  decide +kernel
-
-lemma enumerate : ∀ a b : Fin 5, a ≠ b →
-    ∃ e : Fin 10, s(a, b) = s((pairs e).1, (pairs e).2) := by
-  decide
-
-end OMA.Five
+open SimpleGraph
 
 theorem OMA.solution : type_of% @Erdos23.erdos_23.variants.n1 := by
   classical
-  intro G hG
-  let b : Fin 10 → Bool := fun e => decide (G.Adj (Five.pairs e).1 (Five.pairs e).2)
-  have ht : Five.TriangleFree b := by
-    intro t
-    intro h
-    have h1 := of_decide_eq_true h.1
-    have h2 := of_decide_eq_true h.2.1
-    have h3 := of_decide_eq_true h.2.2
-    fin_cases t <;> exact hG _ (SimpleGraph.is3Clique_triple_iff.mpr ⟨h1, h2, h3⟩)
-  obtain ⟨c, k, hc⟩ := Five.certificate b ht
-  let H : SimpleGraph (Fin 5) :=
-    { Adj := fun a b => G.Adj a b ∧ c a ≠ c b
-      symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
-      loopless := ⟨fun a h => h.2 rfl⟩ }
-  refine ⟨H, fun _ _ h => h.1, ⟨SimpleGraph.Coloring.mk c (fun h => h.2)⟩, ?_⟩
-  have hs : G.edgeFinset \ H.edgeFinset ⊆ {s((Five.pairs k).1, (Five.pairs k).2)} := by
-    intro e he
-    obtain ⟨heG, heH⟩ := Finset.mem_sdiff.mp he
-    induction e using Sym2.inductionOn with
-    | _ a d =>
-      have had : G.Adj a d := SimpleGraph.mem_edgeFinset.mp heG
-      obtain ⟨i, hi⟩ := Five.enumerate a d had.ne
-      rw [hi] at heG heH ⊢
-      have hg : G.Adj (Five.pairs i).1 (Five.pairs i).2 :=
-        SimpleGraph.mem_edgeFinset.mp heG
-      have hm : c (Five.pairs i).1 = c (Five.pairs i).2 := by
-        by_contra h
-        exact heH (SimpleGraph.mem_edgeFinset.mpr (show H.Adj _ _ from ⟨hg, h⟩))
-      have hik := hc i (by simpa [b] using hg) hm
-      simp [hik]
-  apply Finset.card_le_one.mpr
-  intro e he f hf
-  have he' := hs (by simpa only [Finset.mem_sdiff, SimpleGraph.mem_edgeFinset] using he)
-  have hf' := hs (by simpa only [Finset.mem_sdiff, SimpleGraph.mem_edgeFinset] using hf)
-  exact (Finset.mem_singleton.mp he').trans (Finset.mem_singleton.mp hf').symm
+  intro G hg
+  obtain ⟨c, hc⟩ : ∃ c : Fin 5 → Prop, ∀ x y a b,
+      G.Adj x y → (c x ↔ c y) → G.Adj a b → (c a ↔ c b) → s(x,y) = s(a,b) := by
+    by_cases H : ∃ v a b, G.Adj v a ∧ G.Adj v b ∧ a ≠ b
+    · obtain ⟨v,a,b,ha,hb,hab⟩ := H
+      refine ⟨G.Adj v, fun x y z w hxy hx hzw hz => ?_⟩
+      have D : ∀ v a b x y z w : Fin 5, v ≠ a → v ≠ b → a ≠ b → x ≠ y → z ≠ w →
+          ({x,y,z,w} : Finset _) ⊆ ({v,a,b} : Finset _)ᶜ →
+          s(x,y) = s(z,w) := by decide +kernel
+      have off (p q) (h : G.Adj p q) (i : G.Adj v p ↔ G.Adj v q) :
+          p ∉ ({v,a,b} : Finset _) ∧ q ∉ ({v,a,b} : Finset _) := by
+        have n : ¬ G.Adj v p := fun j => hg _ (is3Clique_triple_iff.mpr ⟨j,i.mp j,h⟩)
+        have := h.symm
+        simp
+        grind
+      have := off x y hxy hx
+      have := off z w hzw hz
+      apply D v a b x y z w ha.ne hb.ne hab hxy.ne hzw.ne
+      simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_compl]
+      grind
+    · refine ⟨fun x => ∃ y, G.Adj x y ∧ x < y, fun x y a b h i _ _ => ?_⟩
+      have := h.ne
+      have := h.symm
+      grind
+  refine ⟨G ⊓ (⊤ : SimpleGraph Prop).comap c, inf_le_left, ?_, ?_⟩
+  · simpa using (Coloring.mk c (fun h => h.2) :
+      (G ⊓ (⊤ : SimpleGraph Prop).comap c).Coloring Prop).colorable
+  · apply Finset.card_le_one.mpr
+    rintro ⟨x,y⟩ h ⟨a,b⟩ i
+    simp at h i
+    exact hc x y a b h.1 (by grind) i.1 (by grind)
