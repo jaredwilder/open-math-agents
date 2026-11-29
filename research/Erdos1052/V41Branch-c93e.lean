@@ -152,3 +152,133 @@ private theorem unconditionally_forbidden_m10 (m : ℕ) (P : Finset ℕ)
       2^(m+1)*3^764*(∏p∈P,p)) : m%20 ≠ 10 := by
   exact no_m_10mod20 m P hP (forced_41_in_P m P hP E) E
 #print axioms unconditionally_forbidden_m10
+
+private theorem no7_binary_seed (m : ℕ) : ¬ 7 ∣ 2^m+1 := by
+  have h3 : 2^3%7=1 := by decide
+  have hmod : (2^m+1)%7 ≠ 0 := by
+    have he : m = 3*(m/3)+m%3 := by omega
+    rw [he,pow_add,pow_mul,Nat.add_mod,Nat.mul_mod,Nat.pow_mod,h3]
+    have hlt : m%3 < 3 := Nat.mod_lt _ (by decide)
+    interval_cases hr : m%3 <;> norm_num [hr]
+  exact fun hd => hmod (Nat.mod_eq_zero_of_dvd hd)
+
+private theorem no7_ternary_seed : ¬ 7 ∣ 1+3^764 := by
+  have h6 : 3^6%7=1 := by decide
+  have hmod : (1+3^764)%7 ≠ 0 := by
+    rw [show 764 = 6*127+2 by decide,pow_add,pow_mul,Nat.add_mod,Nat.mul_mod,Nat.pow_mod,h6]
+    norm_num
+  exact fun hd => hmod (Nat.mod_eq_zero_of_dvd hd)
+
+private theorem forced_7_in_P (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : 7∈P := by
+  have h41 : 41∈P := forced_41_in_P m P hP E
+  have hprime : Nat.Prime 7 := by norm_num
+  have hprod : 7∣∏p∈P,(p+1) :=
+    (by norm_num : 7∣41+1).trans (Finset.dvd_prod_of_mem (fun p => p+1) h41)
+  have hL : 7∣(2^m+1)*(1+3^764)*∏p∈P,(p+1) :=
+    dvd_mul_of_dvd_right hprod _
+  have hR : 7∣2^(m+1)*3^764*(∏p∈P,p) :=
+    (congrArg (fun x : ℕ => 7∣x) E).mp hL
+  have hPprod :7∣∏p∈P,p := by
+    rcases (hprime.dvd_mul).mp hR with h | h
+    · rcases (hprime.dvd_mul).mp h with ha | hb
+      · have hd :7∣2 := hprime.dvd_of_dvd_pow ha
+        norm_num at hd
+      · have hd :7∣3 := hprime.dvd_of_dvd_pow hb
+        norm_num at hd
+    · exact h
+  obtain ⟨p,hp,hd⟩ := prime_dvd_finset_prod_nat hprime hPprod
+  have heq : 7=p := (Nat.prime_dvd_prime_iff_eq hprime (hP p hp).1).mp hd
+  simpa [heq] using hp
+
+#print axioms forced_7_in_P
+
+private theorem prime_prod_q {P : Finset ℕ} {q : ℕ}
+    (hP : ∀p∈P, p.Prime) (hq : q.Prime) (hqP : q∈P) :
+    (∏p∈P,p).factorization q=1 := by
+  rw [Nat.factorization_prod_apply (fun p hp => (hP p hp).ne_zero)]
+  have hfact (p : ℕ) (hp : p.Prime) : p.factorization q = if p=q then 1 else 0 := by
+    have h : (p^1).factorization q = if p=q then 1 else 0 := by
+      rw [hp.factorization_pow, Finsupp.single_apply]
+    simpa only [pow_one] using h
+  calc
+    ∑p∈P, p.factorization q = ∑p∈P, if p=q then 1 else 0 := by
+      apply Finset.sum_congr rfl
+      intro p hp
+      exact hfact p (hP p hp)
+    _ = 1 := by simp [Finset.sum_ite_eq',hqP]
+
+private theorem seven_budget (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) :
+    (∑p∈P,(p+1).factorization 7)=1 := by
+  have h7P := forced_7_in_P m P hP E
+  have h7prime : Nat.Prime 7 := by norm_num
+  have hL1 : (2^m+1).factorization 7=0 :=
+    Nat.factorization_eq_zero_of_not_dvd (no7_binary_seed m)
+  have hL2 : (1+3^764).factorization 7=0 :=
+    Nat.factorization_eq_zero_of_not_dvd no7_ternary_seed
+  have hR1 : (2^(m+1)).factorization 7=0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro h
+    have hd :7∣2 := h7prime.dvd_of_dvd_pow h
+    norm_num at hd
+  have hR2 : (3^764).factorization 7=0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro h
+    have hd :7∣3 := h7prime.dvd_of_dvd_pow h
+    norm_num at hd
+  have hRP : (∏p∈P,p).factorization 7=1 :=
+    prime_prod_q (fun p hp => (hP p hp).1) h7prime h7P
+  have hn2 : 2^m+1≠0 := by positivity
+  have hn3 : 1+3^764≠0 := by positivity
+  have hnP : ∏p∈P,(p+1)≠0 :=
+    Finset.prod_ne_zero_iff.mpr (fun p hp => by omega)
+  have hr2 : 2^(m+1)≠0 := by positivity
+  have hr3 : 3^764≠0 := by positivity
+  have hrP : ∏p∈P,p≠0 :=
+    Finset.prod_ne_zero_iff.mpr (fun p hp => (hP p hp).1.ne_zero)
+  have hf := congrArg (fun z : ℕ => z.factorization 7) E
+  rw [Nat.factorization_mul (mul_ne_zero hn2 hn3) hnP,
+      Nat.factorization_mul hn2 hn3,
+      Nat.factorization_mul (mul_ne_zero hr2 hr3) hrP,
+      Nat.factorization_mul hr2 hr3,
+      Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply,
+      Nat.factorization_prod_apply (fun p hp => by omega),
+      hL1,hL2,hR1,hR2,hRP] at hf
+  omega
+#print axioms seven_budget
+
+private theorem val7_42 : (41+1).factorization 7 = 1 := by
+  have hp : Nat.Prime 7 := by norm_num
+  letI : Fact (Nat.Prime 7) := ⟨hp⟩
+  rw [Nat.factorization_def _ hp]
+  change padicValNat 7 (7*6)=1
+  rw [padicValNat.mul (by norm_num : 7≠0) (by norm_num : 6≠0),
+    padicValNat.self (by norm_num :1<7),
+    padicValNat.eq_zero_of_not_dvd (by norm_num :¬7∣6)]
+
+private theorem seven_unique_donor (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) :
+    ∀ p∈P, 7∣p+1 → p=41 := by
+  intro p hp hdiv
+  have h41 : 41∈P := forced_41_in_P m P hP E
+  by_contra hne
+  have hpval : 1 ≤ (p+1).factorization 7 := by
+    exact ((by norm_num : Nat.Prime 7).dvd_iff_one_le_factorization (by omega)).mp hdiv
+  have hsubset : ({p,41}:Finset ℕ) ⊆ P := by
+    simp [Finset.insert_subset_iff, hp, h41]
+  have hpne : p ∉ ({41}:Finset ℕ) := by simpa using hne
+  have htwo : 2 ≤ (∑q∈({p,41}:Finset ℕ),(q+1).factorization 7) := by
+    rw [Finset.sum_insert hpne, Finset.sum_singleton, val7_42]
+    omega
+  have hmono : (∑q∈({p,41}:Finset ℕ),(q+1).factorization 7) ≤
+      (∑q∈P,(q+1).factorization 7) := Finset.sum_le_sum_of_subset hsubset
+  have hbudget := seven_budget m P hP E
+  omega
+#print axioms seven_unique_donor
