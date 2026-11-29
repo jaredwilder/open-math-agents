@@ -26,10 +26,8 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H1_R1.H2 := by
   have unique L (h : L ∈ A) (x : ℝ² × ℝ²) (hx : x ∈ pairs L) :
       line[ℝ,x.1,x.2] = L := by
     obtain ⟨hp, hq, hne⟩ := mem_offDiag.mp hx
-    have hp' := (mem_filter.mp hp).2
-    have hq' := (mem_filter.mp hq).2
     obtain ⟨⟨a, _, b, _, _, rfl⟩, _⟩ := rich L h
-    exact affineSpan_pair_eq_of_mem_of_mem_of_ne hp' hq' hne
+    exact affineSpan_pair_eq_of_mem_of_mem_of_ne (mem_filter.mp hp).2 (mem_filter.mp hq).2 hne
   have disjoint : (A : Set _).PairwiseDisjoint pairs := by
     intro L hL M hM hne
     exact disjoint_left.mpr fun _ h₁ h₂ => hne ((unique L hL _ h₁).symm.trans (unique M hM _ h₂))
