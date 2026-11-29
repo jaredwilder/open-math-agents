@@ -150,13 +150,10 @@ theorem upn1052_pow_bound (x : ℚ) (h0 : 0 ≤ x) (h1 : x ≤ 1) (k : ℕ) :
   induction k with
   | zero => simp
   | succ k ih =>
-    have h2k : (1 : ℚ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
-    calc (1 + x) ^ (k + 1) = (1 + x) ^ k * (1 + x) := pow_succ _ _
-      _ ≤ (1 + (2 ^ k - 1) * x) * (1 + x) := mul_le_mul_of_nonneg_right ih (by linarith)
-      _ ≤ 1 + (2 ^ (k + 1) - 1) * x := by
-          rw [pow_succ]
-          nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 h2k) h0) (sub_nonneg.2 h1)]
-
+    have hk : (1 : ℚ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
+    rw [pow_succ, pow_succ]
+    nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.mpr hk) h0) (sub_nonneg.mpr h1)]
+    
 theorem upn1052_finite (r : ℕ) : ∀ ρ : ℚ,
     {s : Finset ℕ | s.card = r ∧ (∀ q ∈ s, 2 ≤ q) ∧ ∏ q ∈ s, (1 + 1 / (q : ℚ)) = ρ}.Finite := by
   induction r with
@@ -180,18 +177,12 @@ theorem upn1052_finite (r : ℕ) : ∀ ρ : ℚ,
     have hsplit : ∏ q ∈ s, (1 + 1 / (q : ℚ))
         = (1 + 1 / ((s.min' hne : ℕ) : ℚ)) * ∏ q ∈ s.erase (s.min' hne), (1 + 1 / (q : ℚ)) :=
       (Finset.mul_prod_erase s _ hms).symm
-    have hrest1 : (1 : ℚ) ≤ ∏ q ∈ s.erase (s.min' hne), (1 + 1 / (q : ℚ)) := by
-      have := Finset.prod_le_prod (s := s.erase (s.min' hne)) (f := fun _ : ℕ => (1 : ℚ))
-        (g := fun q : ℕ => 1 + 1 / (q : ℚ)) (fun _ _ => zero_le_one)
-        (fun q _ => by simp only [le_add_iff_nonneg_right]; positivity)
-      simpa using this
+    have hrest1 : (1 : ℚ) ≤ ∏ q ∈ s.erase (s.min' hne), (1 + 1 / (q : ℚ)) :=
+      Finset.one_le_prod fun q _ => le_add_of_nonneg_right (by positivity)
     have hupper : ρ ≤ (1 + 1 / ((s.min' hne : ℕ) : ℚ)) ^ (r + 1) := by
       rw [← hprod, ← hs, ← Finset.prod_const]
-      apply Finset.prod_le_prod (fun q _ => by positivity) (fun q hq => ?_)
-      have hle : ((s.min' hne : ℕ) : ℚ) ≤ q := by exact_mod_cast hmin q hq
-      have hq0 : (0 : ℚ) < q := lt_of_lt_of_le hmq hle
-      have : 1 / (q : ℚ) ≤ 1 / ((s.min' hne : ℕ) : ℚ) := one_div_le_one_div_of_le hmq hle
-      linarith
+      gcongr with q hq
+      exact_mod_cast hmin q hq
     have hx0 : (0 : ℚ) < 1 / ((s.min' hne : ℕ) : ℚ) := by positivity
     have hx1 : 1 / ((s.min' hne : ℕ) : ℚ) ≤ 1 := by
       rw [div_le_one hmq]; exact_mod_cast (by omega : 1 ≤ s.min' hne)
@@ -224,24 +215,22 @@ theorem upn1052_injOn (n : ℕ) :
 theorem upn1052_ratio (n : ℕ) (hn : 0 < n)
     (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n) :
     ∏ p ∈ n.primeFactors, (1 + 1 / (((p ^ n.factorization p : ℕ)) : ℚ)) = 2 := by
-  have h1 : ∏ p ∈ n.primeFactors, (((1 + p ^ n.factorization p : ℕ)) : ℚ) = 2 * n := by
-    rw [← Nat.cast_prod, h]; push_cast; ring
-  have h2 : ∏ p ∈ n.primeFactors, (((p ^ n.factorization p : ℕ)) : ℚ) = n := by
-    rw [← Nat.cast_prod, ← Nat.prod_primeFactors_pow_factorization hn.ne']
-  have hn0 : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-  calc ∏ p ∈ n.primeFactors, (1 + 1 / (((p ^ n.factorization p : ℕ)) : ℚ))
-      = ∏ p ∈ n.primeFactors, ((((1 + p ^ n.factorization p : ℕ)) : ℚ)
-          / (((p ^ n.factorization p : ℕ)) : ℚ)) := by
-        apply Finset.prod_congr rfl
-        intro p hp
-        have hx : (((p ^ n.factorization p : ℕ)) : ℚ) ≠ 0 := by
-          exact_mod_cast pow_ne_zero _ (Nat.mem_primeFactors.1 hp).1.ne_zero
-        rw [Nat.cast_add (1 : ℕ), Nat.cast_one, add_div, div_self hx]
-        ring
-    _ = (∏ p ∈ n.primeFactors, (((1 + p ^ n.factorization p : ℕ)) : ℚ))
-          / ∏ p ∈ n.primeFactors, (((p ^ n.factorization p : ℕ)) : ℚ) :=
-        Finset.prod_div_distrib _ _
-    _ = 2 := by rw [h1, h2, mul_div_assoc, div_self hn0, mul_one]
+  have h1 : ∏ p ∈ n.primeFactors, (1 + (p : ℚ) ^ n.factorization p) = 2 * n := by
+    exact_mod_cast h
+  have h2 : ∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p = n := by
+    exact_mod_cast (Nat.prod_primeFactors_pow_factorization hn.ne').symm
+  calc
+    _ = ∏ p ∈ n.primeFactors, (1 + (p : ℚ) ^ n.factorization p) / (p : ℚ) ^ n.factorization p := by
+      apply Finset.prod_congr rfl
+      intro p hp
+      have hp' : (p : ℚ) ^ n.factorization p ≠ 0 := by
+        exact pow_ne_zero _ (by exact_mod_cast (Nat.mem_primeFactors.mp hp).1.ne_zero)
+      push_cast
+      field_simp
+      ring
+    _ = (∏ p ∈ n.primeFactors, (1 + (p : ℚ) ^ n.factorization p)) /
+        (∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p) := Finset.prod_div_distrib ..
+    _ = 2 := by rw [h1,h2]; field_simp
 
 theorem upn1052_main : OMA.R_Erdos1052_erdos_1052_R3.H1 := by
   intro A
