@@ -6,8 +6,7 @@ namespace OMA.Helpers
 theorem e396sj_low (p i v m j : ℕ) (hp : 1 < p) (hi : 2 * i < p) (hj1 : 1 ≤ j) (hjv : j ≤ v) :
     ¬ p ^ j ≤ 2 * ((p ^ v * m + i) % p ^ j) := by
   have hpj : p ≤ p ^ j := by
-    calc p = p ^ 1 := (pow_one p).symm
-      _ ≤ p ^ j := Nat.pow_le_pow_right (by omega) hj1
+    simpa using Nat.pow_le_pow_right (by omega : 0 < p) hj1
   have hsplit : p ^ v * m = p ^ j * (p ^ (v - j) * m) := by
     rw [← mul_assoc, ← pow_add, Nat.add_sub_cancel' hjv]
   have hmod : (p ^ v * m + i) % p ^ j = i := by
@@ -19,8 +18,7 @@ theorem e396sj_low (p i v m j : ℕ) (hp : 1 < p) (hi : 2 * i < p) (hj1 : 1 ≤ 
 theorem e396sj_high_mod (p i v m t : ℕ) (hp : 1 < p) (hi : 2 * i < p) (hv : 0 < v) :
     (p ^ v * m + i) % p ^ (v + t) = p ^ v * (m % p ^ t) + i := by
   have hpv : p ≤ p ^ v := by
-    calc p = p ^ 1 := (pow_one p).symm
-      _ ≤ p ^ v := Nat.pow_le_pow_right (by omega) hv
+    simpa using Nat.pow_le_pow_right (by omega : 0 < p) hv
   have hpt : 0 < p ^ t := Nat.pow_pos (by omega)
   have hr : m % p ^ t < p ^ t := Nat.mod_lt _ hpt
   have hdm := Nat.div_add_mod m (p ^ t)
@@ -40,20 +38,17 @@ theorem e396sj_high_iff (p i v m t : ℕ) (hp : 1 < p) (hi : 2 * i < p) (hv : 0 
     p ^ (v + t) ≤ 2 * ((p ^ v * m + i) % p ^ (v + t)) ↔ p ^ t ≤ 2 * (m % p ^ t) := by
   rw [e396sj_high_mod p i v m t hp hi hv, pow_add]
   have hpv : p ≤ p ^ v := by
-    calc p = p ^ 1 := (pow_one p).symm
-      _ ≤ p ^ v := Nat.pow_le_pow_right (by omega) hv
+    simpa using Nat.pow_le_pow_right (by omega : 0 < p) hv
   constructor
   · intro h
     by_contra hc
     push Not at hc
     have h3 : p ^ v * (2 * (m % p ^ t) + 1) ≤ p ^ v * p ^ t := Nat.mul_le_mul_left _ hc
     rw [mul_add, mul_one] at h3
-    have h4 : 2 * (p ^ v * (m % p ^ t) + i) = p ^ v * (2 * (m % p ^ t)) + 2 * i := by ring
-    omega
+    nlinarith
   · intro h
     have h3 : p ^ v * p ^ t ≤ p ^ v * (2 * (m % p ^ t)) := Nat.mul_le_mul_left _ h
-    have h4 : 2 * (p ^ v * (m % p ^ t) + i) = p ^ v * (2 * (m % p ^ t)) + 2 * i := by ring
-    omega
+    nlinarith
 
 theorem e396sj_main (p i v m : ℕ) (hpp : p.Prime) (hi : 2 * i < p) (hv : 0 < v) :
     ((Finset.Ico 1 (2 * (p ^ v * m + i) + 1)).filter
