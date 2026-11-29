@@ -1,0 +1,154 @@
+import Mathlib
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1000000
+
+private theorem factor_three764_fortyone : (3^764+1).factorization 41 = 1 := by
+  letI : Fact (Nat.Prime 41) := ⟨by norm_num⟩
+  have h := padicValNat.pow_add_pow (p:=41) (x:=81) (y:=1)
+    (by decide : Odd 41) (by norm_num :41 ∣ 81+1)
+    (by norm_num : ¬41 ∣ 81) (by decide : Odd 191)
+  have hp : 3^764+1 = 81^191+1^191 := by
+    rw [show (764:ℕ)=4*191 by decide, pow_mul]
+    norm_num only [show (3:ℕ)^4=81 by decide, one_pow]
+  rw [Nat.factorization_def _ (by norm_num : Nat.Prime 41), hp, h]
+  have hh : padicValNat 41 82 = 1 := by
+    change padicValNat 41 (41*2) = 1
+    rw [padicValNat.mul (by norm_num : 41 ≠ 0) (by norm_num : 2 ≠ 0),
+      padicValNat.self (by norm_num : 1 < 41),
+      padicValNat.eq_zero_of_not_dvd (by norm_num : ¬41 ∣ 2)]
+  have hhh : padicValNat 41 191 = 0 := padicValNat.eq_zero_of_not_dvd (by norm_num)
+  simpa [hh, hhh]
+
+#print axioms factor_three764_fortyone
+
+private theorem fortyonediv_2pow_m_of_residue (m : ℕ) (hm : m % 20 = 10) :
+    41 ∣ 2^m+1 := by
+  have h20 : 2^20 % 41 = 1 := by decide
+  have h10 : 2^10 % 41 = 40 := by decide
+  have he : m = 20 * (m / 20) + 10 := by omega
+  apply Nat.dvd_of_mod_eq_zero
+  rw [he, pow_add, pow_mul, Nat.add_mod, Nat.mul_mod,
+      Nat.pow_mod, h20, h10]
+  norm_num
+#print axioms fortyonediv_2pow_m_of_residue
+
+private theorem prime_prod_41 {P : Finset ℕ} (hP : ∀p∈P, p.Prime) (h41: 41∈P) :
+    (∏p∈P, p).factorization 41 = 1 := by
+  rw [Nat.factorization_prod_apply (fun p hp => (hP p hp).ne_zero)]
+  have hfact (p : ℕ) (hp : p.Prime) : p.factorization 41 = if p=41 then 1 else 0 := by
+    have h : (p^1).factorization 41 = if p=41 then 1 else 0 := by
+      rw [hp.factorization_pow, Finsupp.single_apply]
+    simpa only [pow_one] using h
+  calc
+    ∑p∈P, p.factorization 41 = ∑p∈P, if p=41 then 1 else 0 := by
+      apply Finset.sum_congr rfl
+      intro p hp
+      exact hfact p (hP p hp)
+    _ = 1 := by simp [Finset.sum_ite_eq',h41]
+#print axioms prime_prod_41
+
+private theorem no_seed41_under_product (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (h41 : 41 ∈ P)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) :
+    ¬41∣2^m+1 := by
+  have h41prime : Nat.Prime 41 := by norm_num
+  have hvfixed : (1+3^764).factorization 41 = 1 := by
+    simpa only [add_comm] using factor_three764_fortyone
+  have hpow2 : (2^(m+1)).factorization 41 = 0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro h
+    have hd : 41∣2 := h41prime.dvd_of_dvd_pow h
+    norm_num at hd
+  have hpow3 : (3^764).factorization 41 = 0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro h
+    have hd : 41∣3 := h41prime.dvd_of_dvd_pow h
+    norm_num at hd
+  have hPP : (∏p∈P,p).factorization 41 = 1 :=
+    prime_prod_41 (fun p hp => (hP p hp).1) h41
+  have hn2 : 2^m+1 ≠ 0 := by positivity
+  have hn3 : 1+3^764 ≠ 0 := by positivity
+  have hnP : ∏p∈P,(p+1) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr (fun p hp => by omega)
+  have hr2 : 2^(m+1)≠0 := by positivity
+  have hr3 : 3^764≠0 := by positivity
+  have hrP : ∏p∈P,p ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr (fun p hp => (hP p hp).1.ne_zero)
+  have hf := congrArg (fun z : ℕ => z.factorization 41) E
+  rw [Nat.factorization_mul (mul_ne_zero hn2 hn3) hnP,
+    Nat.factorization_mul hn2 hn3,
+    Nat.factorization_mul (mul_ne_zero hr2 hr3) hrP,
+    Nat.factorization_mul hr2 hr3,
+    Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply,
+    hvfixed, hpow2, hpow3, hPP] at hf
+  have hvseed : (2^m+1).factorization 41 = 0 := by omega
+  intro hd
+  have hgt := (h41prime.dvd_iff_one_le_factorization hn2).mp hd
+  omega
+
+private theorem no_m_10mod20 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (h41 : 41 ∈ P)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) :
+    m%20 ≠ 10 := by
+  intro hm
+  exact no_seed41_under_product m P hP h41 E
+    (fortyonediv_2pow_m_of_residue m hm)
+
+#print axioms no_m_10mod20
+
+private theorem prime_dvd_finset_prod_nat {P : Finset ℕ} {q : ℕ} (hq : q.Prime)
+    (hd : q ∣ ∏p∈P,p) : ∃p∈P, q∣p := by
+  induction P using Finset.induction_on with
+  | empty =>
+    simp at hd
+    have : q ≠ 1 := hq.ne_one
+    omega
+  | @insert p P hnot ih =>
+    rw [Finset.prod_insert hnot] at hd
+    rcases (hq.dvd_mul).mp hd with h | h
+    · exact ⟨p, Finset.mem_insert_self p P, h⟩
+    · obtain ⟨r,hr,hd⟩ := ih h
+      exact ⟨r, Finset.mem_insert_of_mem hr, hd⟩
+
+private theorem forced_41_in_P (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : 41∈P := by
+  have h41prime : Nat.Prime 41 := by norm_num
+  have hfixed : 41∣1+3^764 := by
+    have hv : 1 ≤ (3^764+1).factorization 41 := by
+      rw [factor_three764_fortyone]
+    have hn : 3^764+1 ≠ 0 := by positivity
+    simpa only [add_comm] using (h41prime.dvd_iff_one_le_factorization hn).mpr hv
+  have hL : 41∣(2^m+1)*(1+3^764)*∏p∈P,(p+1) :=
+    dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hfixed _) _
+  have hR : 41 ∣ 2^(m+1)*3^764*(∏p∈P,p) :=
+    (congrArg (fun x : ℕ => 41 ∣ x) E).mp hL
+  have hnot2 : ¬41∣2^(m+1) := by
+    intro h
+    have hd :41∣2 := h41prime.dvd_of_dvd_pow h
+    norm_num at hd
+  have hnot3 : ¬41∣3^764 := by
+    intro h
+    have hd :41∣3 := h41prime.dvd_of_dvd_pow h
+    norm_num at hd
+  have hPprod :41∣∏p∈P,p := by
+    rcases (h41prime.dvd_mul).mp hR with h | h
+    · rcases (h41prime.dvd_mul).mp h with ha | hb
+      · exact False.elim (hnot2 ha)
+      · exact False.elim (hnot3 hb)
+    · exact h
+  obtain ⟨p,hp,hd⟩ := prime_dvd_finset_prod_nat h41prime hPprod
+  have heq : 41=p := (Nat.prime_dvd_prime_iff_eq h41prime (hP p hp).1).mp hd
+  simpa [heq] using hp
+
+private theorem unconditionally_forbidden_m10 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%20 ≠ 10 := by
+  exact no_m_10mod20 m P hP (forced_41_in_P m P hP E) E
+#print axioms unconditionally_forbidden_m10
