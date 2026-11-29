@@ -5,7 +5,6 @@ import Mathlib.Order.WellFoundedSet
 -- uses note #198522
 -- uses note #198624
 -- Fixed-count Dickson gap proved by futurum-dev in the original prefix-gap desk work.
-namespace BoundedWeightGap
 
 theorem tuple_gap (k : ℕ) : ∃ D : ℕ, ∀ (x : Fin k → ℕ),
     let w := ∏ i, (1 + 1 / ((x i : ℚ) + 1))
@@ -49,11 +48,9 @@ theorem tuple_gap (k : ℕ) : ∃ D : ℕ, ∀ (x : Fin k → ℕ),
     intro hx
     exact False.elim (hne ⟨g x, x, hx, rfl⟩)
 
-theorem bounded_count (K : ℕ) : ∃ D : ℕ, ∀ (P : Finset ℕ) (f : ℕ → ℕ),
-    P.card ≤ K → (∀ p ∈ P, 0 < f p) →
-    let v := ∏ p ∈ P, (1 + 1 / (f p : ℚ))
-    v < 2 → v * (1 + 1 / ((D : ℚ) + 1)) ≤ 2 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R1.H2 := by
   classical
+  intro K
   choose d hd using tuple_gap
   let D := (Finset.range (K+1)).sup d
   refine ⟨D, ?_⟩
@@ -82,6 +79,3 @@ theorem bounded_count (K : ℕ) : ∃ D : ℕ, ∀ (P : Finset ℕ) (f : ℕ →
 -- A fixed prefix c has at most c retained repeated bases, and the other
 -- retained components are the prime 2 and at most k simple odd primes.
 
-end BoundedWeightGap
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R1.H2 := BoundedWeightGap.bounded_count
