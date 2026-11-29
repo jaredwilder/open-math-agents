@@ -24,16 +24,12 @@ lemma val_le_of_pow_dvd_succ {p k n : ℕ} (hp : p.Prime) (hE : p ^ (k+1) ∣ n 
   by_contra h
   have h' : k + 1 ≤ (n - m).factorization p := by omega
   have hpos : n - m ≠ 0 := by
-    intro h0
-    have hnm : n = m := by omega
-    subst hnm
-    have h1 : p ^ (k+1) ≤ n + 1 := Nat.le_of_dvd (by omega) hE
+    have := Nat.le_of_dvd (by omega : 0 < n + 1) hE
     omega
   have hd : p ^ (k+1) ∣ n - m := (hp.pow_dvd_iff_le_factorization hpos).mpr h'
-  have hsub : p ^ (k+1) ∣ (n + 1) - (n - m) := Nat.dvd_sub hE hd
-  have heq : (n + 1) - (n - m) = m + 1 := by omega
-  rw [heq] at hsub
-  have h1 : p ^ (k+1) ≤ m + 1 := Nat.le_of_dvd (by omega) hsub
+  have h1 : p ^ (k+1) ≤ m + 1 := by
+    apply Nat.le_of_dvd (by omega)
+    convert Nat.dvd_sub hE hd using 1 <;> omega
   omega
 
 /-- Summing over the factors: the valuation of `n.descFactorial m` is at most `m * k`. -/
@@ -57,11 +53,10 @@ end Erdos396R2H1
 open Erdos396R2H1 in
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2.H1 := by
   intro k B hB hkB
-  have hF : 2 ≤ B.factorial := le_trans hB (Nat.self_le_factorial B)
   have hMgt : k + 1 < B.factorial ^ ((k+1)^2) :=
     calc k + 1 < 2 ^ (k+1) := Nat.lt_two_pow_self
       _ ≤ 2 ^ ((k+1)^2) := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
-      _ ≤ B.factorial ^ ((k+1)^2) := Nat.pow_le_pow_left hF _
+      _ ≤ B.factorial ^ ((k+1)^2) := Nat.pow_le_pow_left (hB.trans (Nat.self_le_factorial B)) _
   refine ⟨B.factorial ^ ((k+1)^2), hMgt, ?_, ?_⟩
   · intro p hp hpM
     exact (Nat.Prime.dvd_factorial hp).mp (hp.dvd_of_dvd_pow hpM)
