@@ -18,7 +18,7 @@ raw = lean.read_bytes()
 text = raw.decode('utf-8')
 cases = sorted({(int(t), int(d)) for t, d in
                 re.findall(r'(?m)^private theorem no_m_(\d+)mod(\d+)\b', text)})
-assert len(cases) == 22, f'Expected 22 Lean-certified cases, got {len(cases)}'
+assert len(cases) == 80, f"Expected 80 Lean-certified cases, got {len(cases)}"
 assert all(0 < t < d and d == 2*t for t, d in cases)
 limit = 1_000_000
 excluded = bytearray(limit + 1)
@@ -27,7 +27,7 @@ for remainder, modulus in cases:
         excluded[m] = 1
 num_even = limit // 2
 num_excluded = sum(excluded[2::2])
-assert num_even == 500_000 and num_excluded == 181_765
+assert num_even == 500_000 and num_excluded == 189_551
 print(json.dumps({
     'source': lean.name,
     'source_sha256': hashlib.sha256(raw).hexdigest(),
