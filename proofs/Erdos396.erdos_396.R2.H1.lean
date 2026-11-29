@@ -19,21 +19,16 @@ namespace Erdos396R2H1
 lemma val_le_of_pow_dvd_succ {p k n : ℕ} (hp : p.Prime) (hE : p ^ (k+1) ∣ n + 1) :
     ∀ m ≤ k, m ≤ n → (n - m).factorization p ≤ k := by
   intro m hm hmn
-  have h2 : k + 1 < 2 ^ (k+1) := Nat.lt_two_pow_self
-  have h3 : 2 ^ (k+1) ≤ p ^ (k+1) := Nat.pow_le_pow_left hp.two_le _
+  have hB : k+1 < p^(k+1) := (Nat.lt_two_pow_self).trans_le (Nat.pow_le_pow_left hp.two_le _)
   by_contra h
-  have h' : k + 1 ≤ (n - m).factorization p := by omega
   have hpos : n - m ≠ 0 := by
-    intro h0
-    have hnm : n = m := by omega
-    subst hnm
-    have h1 : p ^ (k+1) ≤ n + 1 := Nat.le_of_dvd (by omega) hE
+    intro he
+    have := Nat.le_of_dvd (by omega) hE
     omega
-  have hd : p ^ (k+1) ∣ n - m := (hp.pow_dvd_iff_le_factorization hpos).mpr h'
-  have hsub : p ^ (k+1) ∣ (n + 1) - (n - m) := Nat.dvd_sub hE hd
-  have heq : (n + 1) - (n - m) = m + 1 := by omega
-  rw [heq] at hsub
-  have h1 : p ^ (k+1) ≤ m + 1 := Nat.le_of_dvd (by omega) hsub
+  have hd : p ^ (k+1) ∣ n - m := (hp.pow_dvd_iff_le_factorization hpos).mpr (by omega)
+  have hsub : p ^ (k+1) ∣ m + 1 := by
+    convert Nat.dvd_sub hE hd using 1; omega
+  have := Nat.le_of_dvd (by omega) hsub
   omega
 
 /-- Summing over the factors: the valuation of `n.descFactorial m` is at most `m * k`. -/
@@ -44,10 +39,9 @@ lemma descFactorial_val_le {p k n : ℕ} (hp : p.Prime) (hE : p ^ (k+1) ∣ n + 
   | zero => intro _; simp
   | succ m ih =>
     intro hm
-    have hne1 : n - m ≠ 0 := by omega
-    have hne2 : n.descFactorial m ≠ 0 := by
-      rw [Ne, Nat.descFactorial_eq_zero_iff_lt]; omega
-    rw [Nat.descFactorial_succ, Nat.factorization_mul hne1 hne2, Finsupp.add_apply]
+    rw [Nat.descFactorial_succ,
+      Nat.factorization_mul (by omega) ((Nat.descFactorial_pos.mpr (by omega)).ne'),
+      Finsupp.add_apply]
     have h1 := val_le_of_pow_dvd_succ hp hE m (by omega) (by omega)
     have h2 := ih (by omega)
     nlinarith
@@ -57,11 +51,10 @@ end Erdos396R2H1
 open Erdos396R2H1 in
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2.H1 := by
   intro k B hB hkB
-  have hF : 2 ≤ B.factorial := le_trans hB (Nat.self_le_factorial B)
   have hMgt : k + 1 < B.factorial ^ ((k+1)^2) :=
     calc k + 1 < 2 ^ (k+1) := Nat.lt_two_pow_self
       _ ≤ 2 ^ ((k+1)^2) := Nat.pow_le_pow_right (by norm_num) (by nlinarith)
-      _ ≤ B.factorial ^ ((k+1)^2) := Nat.pow_le_pow_left hF _
+      _ ≤ B.factorial ^ ((k+1)^2) := Nat.pow_le_pow_left (le_trans hB (Nat.self_le_factorial B)) _
   refine ⟨B.factorial ^ ((k+1)^2), hMgt, ?_, ?_⟩
   · intro p hp hpM
     exact (Nat.Prime.dvd_factorial hp).mp (hp.dvd_of_dvd_pow hpM)
