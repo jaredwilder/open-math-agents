@@ -469,3 +469,175 @@ theorem upw1052_prod_ne_zero (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFacto
     pow_ne_zero _ (Nat.mem_primeFactors.1 (hT hp)).1.ne_zero
 
 theorem upw1052_sub_mem (n : ℕ) (hn : 0 < n) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
+    (∏ p ∈ T, p ^ n.factorization p) ∈ n.divisors.filter (fun d => d.Coprime (n / d)) := by
+  have hn' : (∏ p ∈ n.primeFactors \ T, p ^ n.factorization p)
+      * (∏ p ∈ T, p ^ n.factorization p) = n := by
+    rw [Finset.prod_sdiff hT]
+    exact (Nat.prod_primeFactors_pow_factorization hn.ne').symm
+  have hd0 : 0 < ∏ p ∈ T, p ^ n.factorization p :=
+    Nat.pos_of_ne_zero (upw1052_prod_ne_zero n T hT)
+  have hdiv : n / (∏ p ∈ T, p ^ n.factorization p)
+      = ∏ p ∈ n.primeFactors \ T, p ^ n.factorization p := by
+    exact Nat.div_eq_of_eq_mul_left hd0 hn'.symm
+  simp only [Finset.mem_filter, Nat.mem_divisors]
+  refine ⟨⟨Dvd.intro_left _ hn', hn.ne'⟩, ?_⟩
+  rw [hdiv]
+  apply Nat.Coprime.prod_left
+  intro p hp
+  apply Nat.Coprime.prod_right
+  intro q hq
+  rw [Finset.mem_sdiff] at hq
+  have hpP := (Nat.mem_primeFactors.1 (hT hp)).1
+  have hqP := (Nat.mem_primeFactors.1 hq.1).1
+  apply Nat.Coprime.pow
+  rw [Nat.coprime_primes hpP hqP]
+  rintro rfl
+  exact hq.2 hp
+
+theorem upw1052_fact_ne (n p : ℕ) (hp : p ∈ n.primeFactors) : n.factorization p ≠ 0 := by
+  have h := Nat.mem_primeFactors.1 hp
+  exact (Nat.Prime.factorization_pos_of_dvd h.1 h.2.2 h.2.1).ne'
+
+theorem upw1052_pf_prod (n : ℕ) (T : Finset ℕ) (hT : T ⊆ n.primeFactors) :
+    (∏ p ∈ T, p ^ n.factorization p).primeFactors = T := by
+  ext p
+  rw [Nat.mem_primeFactors]
+  constructor
+  · rintro ⟨hp, hdvd, -⟩
+    obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp.prime _).1 hdvd
+    have hqP := (Nat.mem_primeFactors.1 (hT hq)).1
+    rw [(Nat.prime_dvd_prime_iff_eq hp hqP).1 (hp.dvd_of_dvd_pow hpq)]
+    exact hq
+  · intro hp
+    have hpP := Nat.mem_primeFactors.1 (hT hp)
+    refine ⟨hpP.1, ?_, upw1052_prod_ne_zero n T hT⟩
+    exact dvd_trans (dvd_pow_self p (upw1052_fact_ne n p (hT hp)))
+      (Finset.dvd_prod_of_mem _ hp)
+
+theorem upw1052_right_inv (n : ℕ) (hn : 0 < n) (d : ℕ)
+    (hd : d ∈ n.divisors.filter (fun d => d.Coprime (n / d))) :
+    ∏ p ∈ d.primeFactors, p ^ n.factorization p = d := by
+  simp only [Finset.mem_filter, Nat.mem_divisors] at hd
+  obtain ⟨⟨hd, -⟩, hc⟩ := hd
+  have hd0 : d ≠ 0 := ne_zero_of_dvd_ne_zero hn.ne' hd
+  have hq0 : n / d ≠ 0 := (Nat.div_pos (Nat.le_of_dvd hn hd) (Nat.pos_of_ne_zero hd0)).ne'
+  conv_rhs => rw [Nat.prod_primeFactors_pow_factorization hd0]
+  apply Finset.prod_congr rfl
+  intro p hp
+  have hp' := Nat.mem_primeFactors.1 hp
+  have hnd : n = d * (n / d) := (Nat.mul_div_cancel' hd).symm
+  have hz : (n / d).factorization p = 0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro h
+    have := Nat.dvd_gcd hp'.2.1 h
+    rw [Nat.Coprime.gcd_eq_one hc] at this
+    exact hp'.1.not_dvd_one this
+  have h2 : n.factorization p = d.factorization p := by
+    conv_lhs => rw [hnd]
+    rw [Nat.factorization_mul hd0 hq0, Finsupp.add_apply, hz, add_zero]
+  rw [h2]
+
+theorem upw1052_sum_eq_prod (n : ℕ) (hn : 0 < n) :
+    ∑ d ∈ n.divisors.filter (fun d => d.Coprime (n / d)), d
+      = ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) := by
+  rw [Finset.prod_one_add]
+  symm
+  apply Finset.sum_nbij' (fun T => ∏ p ∈ T, p ^ n.factorization p) (fun d => d.primeFactors)
+  · intro T hT
+    rw [Finset.mem_powerset] at hT
+    exact upw1052_sub_mem n hn T hT
+  · intro d hd
+    simp only [Finset.mem_filter, Nat.mem_divisors] at hd
+    rw [Finset.mem_powerset]
+    exact Nat.primeFactors_mono hd.1.1 hn.ne'
+  · intro T hT
+    rw [Finset.mem_powerset] at hT
+    exact upw1052_pf_prod n T hT
+  · intro d hd
+    exact upw1052_right_inv n hn d hd
+  · intro T _
+    rfl
+
+theorem upw1052_formula (n : ℕ) (h : Erdos1052.IsUnitaryPerfect n) :
+    ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
+  rw [← upw1052_sum_eq_prod n h.2, upw1052_sum_all n h.2, h.1]
+  ring
+
+theorem upw1052_part_ge (n p : ℕ) (hp : p ∈ n.primeFactors) : 2 ≤ p ^ n.factorization p := by
+  have h1 := Nat.one_lt_pow (upw1052_fact_ne n p hp) (Nat.mem_primeFactors.1 hp).1.one_lt
+  omega
+
+theorem upw1052_part_cop (n p q : ℕ) (hp : p ∈ n.primeFactors) (hq : q ∈ n.primeFactors)
+    (hne : p ≠ q) : Nat.Coprime (p ^ n.factorization p) (q ^ n.factorization q) :=
+  Nat.coprime_pow_primes _ _ (Nat.mem_primeFactors.1 hp).1 (Nat.mem_primeFactors.1 hq).1 hne
+
+theorem upw1052_part_pt (n p : ℕ) (hp : p ∈ n.primeFactors) :
+    upw1052_pt (p ^ n.factorization p) := by
+  intro h2
+  have hpp := (Nat.mem_primeFactors.1 hp).1
+  have h2p : 2 ∣ p := Nat.prime_two.dvd_of_dvd_pow (Nat.dvd_of_mod_eq_zero h2)
+  have hp2 : p = 2 := ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hpp).1 h2p).symm
+  exact ⟨n.factorization p, by rw [hp2]⟩
+
+theorem upw1052_parts (n : ℕ) (hn : Erdos1052.IsUnitaryPerfect n) (k : ℕ)
+    (hc : n.primeFactors.card = k) :
+    ∃ f : Fin k → ℕ, StrictMono f ∧ (∀ i, 2 ≤ f i) ∧ (∀ i j, i ≠ j → Nat.Coprime (f i) (f j)) ∧
+      (∀ i, upw1052_pt (f i)) ∧ ∏ i, (1 + f i) = 2 * ∏ i, f i := by
+  have hf := upw1052_formula n hn
+  have hnp := (Nat.prod_primeFactors_pow_factorization hn.2.ne').symm
+  have hinj : Set.InjOn (fun p => p ^ n.factorization p) (n.primeFactors : Set ℕ) := by
+    intro p hp q hq hpq
+    by_contra hne
+    have hcop := upw1052_part_cop n p q hp hq hne
+    simp only at hpq
+    rw [hpq, Nat.coprime_self] at hcop
+    have := upw1052_part_ge n q hq
+    omega
+  have hS : (n.primeFactors.image (fun p => p ^ n.factorization p)).card = k := by
+    rw [Finset.card_image_of_injOn hinj, hc]
+  have hge : ∀ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), 2 ≤ x := by
+    intro x hx
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
+    exact upw1052_part_ge n p hp
+  have hpt : ∀ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), upw1052_pt x := by
+    intro x hx
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
+    exact upw1052_part_pt n p hp
+  have hcop : ∀ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p),
+      ∀ y ∈ n.primeFactors.image (fun p => p ^ n.factorization p), x ≠ y → Nat.Coprime x y := by
+    intro x hx y hy hxy
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.1 hx
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.1 hy
+    exact upw1052_part_cop n p q hp hq (fun h => hxy (by rw [h]))
+  have h1 : ∏ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), (1 + x) = 2 * n := by
+    rw [Finset.prod_image hinj]; exact hf
+  have h2 : ∏ x ∈ n.primeFactors.image (fun p => p ^ n.factorization p), x = n := by
+    rw [Finset.prod_image hinj]; exact hnp
+  set S := n.primeFactors.image (fun p => p ^ n.factorization p) with hSdef
+  have hprod : ∀ F : ℕ → ℕ, ∏ x ∈ S, F x = ∏ i : Fin k, F (S.orderEmbOfFin hS i) := by
+    intro F
+    calc ∏ x ∈ S, F x = ∏ x ∈ Finset.univ.image (S.orderEmbOfFin hS), F x := by
+          rw [Finset.image_orderEmbOfFin_univ]
+      _ = ∏ i : Fin k, F (S.orderEmbOfFin hS i) :=
+          Finset.prod_image (fun i _ j _ hij => (S.orderEmbOfFin hS).injective hij)
+  rw [hprod] at h1 h2
+  have hm : ∀ i, S.orderEmbOfFin hS i ∈ S := fun i => Finset.orderEmbOfFin_mem S hS i
+  refine ⟨fun i => S.orderEmbOfFin hS i, (S.orderEmbOfFin hS).strictMono,
+    fun i => hge _ (hm i), fun i j hij => hcop _ (hm i) _ (hm j) ?_, fun i => hpt _ (hm i), ?_⟩
+  · exact fun h => hij ((S.orderEmbOfFin hS).injective h)
+  · rw [h1, h2]
+
+theorem upw1052_seven : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n → n.primeFactors.card ≠ 7 := by
+  intro n hn hc
+  obtain ⟨f, hmono, hge, hcop, hpt, hprod⟩ := upw1052_parts n hn 7 hc
+  rw [Fin.prod_univ_seven, Fin.prod_univ_seven] at hprod
+  exact upw1052_sorted7 (f 0) (f 1) (f 2) (f 3) (f 4) (f 5) (f 6) (hge 0)
+    (hmono (by decide : (0 : Fin 7) < 1)) (hmono (by decide : (1 : Fin 7) < 2)) (hmono (by decide : (2 : Fin 7) < 3)) (hmono (by decide : (3 : Fin 7) < 4)) (hmono (by decide : (4 : Fin 7) < 5)) (hmono (by decide : (5 : Fin 7) < 6))
+    (hcop 1 0 (by decide)) (hcop 2 0 (by decide)) (hcop 3 0 (by decide)) (hcop 4 0 (by decide)) (hcop 5 0 (by decide)) (hcop 6 0 (by decide)) (hcop 2 1 (by decide)) (hcop 3 1 (by decide)) (hcop 4 1 (by decide)) (hcop 5 1 (by decide)) (hcop 6 1 (by decide)) (hcop 3 2 (by decide)) (hcop 4 2 (by decide)) (hcop 5 2 (by decide)) (hcop 6 2 (by decide)) (hcop 4 3 (by decide)) (hcop 5 3 (by decide)) (hcop 6 3 (by decide)) (hcop 5 4 (by decide)) (hcop 6 4 (by decide)) (hcop 6 5 (by decide))
+    (hpt 0) (hpt 1) (hpt 2) (hpt 3) (hpt 4) (hpt 5) (hpt 6)
+    hprod
+
+end OMA.Helpers
+
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R3_H3_R1_H2_R1_H2_R1.H1 := OMA.Helpers.upw1052_seven
+-- Re-run after the statement or reduction merged upstream.
