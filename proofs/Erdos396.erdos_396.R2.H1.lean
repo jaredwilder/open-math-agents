@@ -35,18 +35,15 @@ lemma val_le_of_pow_dvd_succ {p k n : ℕ} (hp : p.Prime) (hE : p ^ (k+1) ∣ n 
 /-- Summing over the factors: the valuation of `n.descFactorial m` is at most `m * k`. -/
 lemma descFactorial_val_le {p k n : ℕ} (hp : p.Prime) (hE : p ^ (k+1) ∣ n + 1)
     (hkn : k + 1 ≤ n) : ∀ m ≤ k + 1, (n.descFactorial m).factorization p ≤ m * k := by
-  intro m
-  induction m with
-  | zero => intro _; simp
-  | succ m ih =>
-    intro hm
-    have hne1 : n - m ≠ 0 := by omega
-    have hne2 : n.descFactorial m ≠ 0 := by
-      rw [Ne, Nat.descFactorial_eq_zero_iff_lt]; omega
-    rw [Nat.descFactorial_succ, Nat.factorization_mul hne1 hne2, Finsupp.add_apply]
-    have h1 := val_le_of_pow_dvd_succ hp hE m (by omega) (by omega)
-    have h2 := ih (by omega)
-    nlinarith
+  intro m hm
+  rw [Nat.descFactorial_eq_prod_range,
+    Nat.factorization_prod (fun i hi => by have := Finset.mem_range.mp hi; omega),
+    Finsupp.finsetSum_apply]
+  calc
+    _ ≤ ∑ _i ∈ Finset.range m, k := Finset.sum_le_sum fun i hi =>
+      val_le_of_pow_dvd_succ hp hE i (by have := Finset.mem_range.mp hi; omega)
+        (by have := Finset.mem_range.mp hi; omega)
+    _ = _ := by simp
 
 end Erdos396R2H1
 
