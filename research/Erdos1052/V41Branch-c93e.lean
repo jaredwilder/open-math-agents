@@ -282,3 +282,104 @@ private theorem seven_unique_donor (m : ℕ) (P : Finset ℕ)
   have hbudget := seven_budget m P hP E
   omega
 #print axioms seven_unique_donor
+
+
+private theorem sum_plus_factorization {P : Finset ℕ} {q : ℕ} :
+    (∏ p ∈ P, (p + 1)).factorization q = ∑ p ∈ P, (p + 1).factorization q := by
+  exact Nat.factorization_prod_apply (fun p hp => by omega)
+
+private theorem two_val_3_764 : (1 + 3^764).factorization 2 = 1 := by
+  have h : Nat.ModEq 4 (3^2) 1 := by decide
+  have hp := h.pow 382
+  have hm : 3^764 % 4 = 1 := by
+    change ((3^2)^382)%4 = (1^382)%4 at hp
+    simpa only [←pow_mul, one_pow, Nat.one_mod] using hp
+  have hmod : (1+3^764)%4=2 := by omega
+  have h2 : 2 ∣ 1+3^764 := by omega
+  have h4 : ¬4 ∣ 1+3^764 := by omega
+  have hge := ((by norm_num : Nat.Prime 2).dvd_iff_one_le_factorization (by positivity)).mp h2
+  have hlt : ¬ 2 ≤ (1+3^764).factorization 2 := by
+    intro hbig
+    exact h4 ((by norm_num : Nat.Prime 2).pow_dvd_iff_le_factorization (by positivity) |>.mpr hbig)
+  omega
+
+private theorem no2_seed {m : ℕ} (hm : 0 < m) : ¬ 2 ∣ 2^m + 1 := by
+  have hd : 2 ∣ 2^m := dvd_pow_self 2 hm.ne'
+  omega
+
+private theorem sum_factorization {P : Finset ℕ} {q : ℕ}
+    (h : ∀ p ∈ P, p ≠ 0) :
+    (∏ p ∈ P, p).factorization q = ∑ p ∈ P, p.factorization q := by
+  exact Nat.factorization_prod_apply h
+
+private theorem no2_prod {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) :
+    (∏ p ∈ P, p).factorization 2 = 0 := by
+  rw [sum_factorization (fun p hp => (hP p hp).1.ne_zero)]
+  apply Finset.sum_eq_zero
+  intro p hp
+  exact Nat.factorization_eq_zero_of_not_dvd
+    (fun hd => (hP p hp).2 ((Nat.prime_dvd_prime_iff_eq (by norm_num) (hP p hp).1).mp hd).symm)
+
+theorem two_budget (m : ℕ) (P : Finset ℕ)
+    (hm : 0 < m)
+    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m + 1) * (1 + 3^764) * (∏ p ∈ P, (p+1)) =
+        2^(m+1) * 3^764 * (∏ p ∈ P, p)) :
+    (∑ p ∈ P, (p+1).factorization 2) = m := by
+  have hL1 : (2^m + 1).factorization 2 = 0 :=
+    Nat.factorization_eq_zero_of_not_dvd (no2_seed hm)
+  have hL2 := two_val_3_764
+  have hR1 : (2^(m+1)).factorization 2 = m+1 := by
+    rw [(by norm_num : Nat.Prime 2).factorization_pow]
+    simp
+  have hR2 : (3^764).factorization 2 = 0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro hd
+    have hbad : 2 ∣ 3 := (by norm_num : Nat.Prime 2).dvd_of_dvd_pow hd
+    norm_num at hbad
+  have hRP : (∏ p ∈ P, p).factorization 2 = 0 :=
+    no2_prod (fun p hp => ⟨(hP p hp).1,(hP p hp).2.1⟩)
+  have hNL : 2^m+1 ≠ 0 := by positivity
+  have hN3 : 1+3^764 ≠ 0 := by positivity
+  have hNP : ∏ p ∈ P, (p+1) ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun p hp => by omega)
+  have hNR : 2^(m+1) ≠ 0 := by positivity
+  have hN3R : 3^764 ≠ 0 := by positivity
+  have hNRP : ∏ p ∈ P, p ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun p hp => (hP p hp).1.ne_zero)
+  have hFac := congrArg (fun z : ℕ => z.factorization 2) E
+  rw [Nat.factorization_mul (mul_ne_zero hNL hN3) hNP,
+      Nat.factorization_mul hNL hN3,
+      Nat.factorization_mul (mul_ne_zero hNR hN3R) hNRP,
+      Nat.factorization_mul hNR hN3R,
+      Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply,
+      sum_plus_factorization, hL1, hL2, hR1, hR2, hRP] at hFac
+  omega
+#print axioms two_budget
+
+
+
+theorem two_budget_surplus (m : ℕ) (P : Finset ℕ)
+    (hm : 0 < m)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) :
+    P.card + 2 ≤ m := by
+  have h7 : 7∈P := forced_7_in_P m P hP E
+  have h7v : (7+1).factorization 2 = 3 := by
+    rw [show (7+1:ℕ)=2^3 by decide, (by norm_num : Nat.Prime 2).factorization_pow,
+      Finsupp.single_apply]
+    simp
+  have hrest : (P.erase 7).card ≤ ∑p∈P.erase 7, (p+1).factorization 2 := by
+    calc
+      _ = ∑p∈P.erase 7, (1:ℕ) := by simp
+      _ ≤ ∑p∈P.erase 7, (p+1).factorization 2 := by
+        apply Finset.sum_le_sum
+        intro p hp
+        have hpP : p∈P := Finset.mem_of_mem_erase hp
+        have hodd : Odd p := ((hP p hpP).1).odd_of_ne_two (hP p hpP).2.1
+        have hdiv : 2∣p+1 := hodd.add_one.two_dvd
+        exact ((by norm_num : Nat.Prime 2).dvd_iff_one_le_factorization (by omega)).mp hdiv
+  have hcard := Finset.card_erase_add_one h7
+  have hsum := Finset.sum_erase_add P (fun p => (p+1).factorization 2) h7
+  have hbudget := two_budget m P hm hP E
+  omega
+#print axioms two_budget_surplus
