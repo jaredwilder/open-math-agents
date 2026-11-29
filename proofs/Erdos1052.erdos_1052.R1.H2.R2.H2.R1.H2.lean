@@ -22,12 +22,10 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H2_R1.H2 := by
   have s := prod_primeFactors_pow_self hn.2.ne'
   rw [filter_ne', e, card_union_of_disjoint d] at c
   rw [← mul_prod_erase _ _ m, e, prod_union d, Nat.factorization_def n Nat.prime_two] at b s
-  have u : ∏ p ∈ S, (1 + p ^ n.factorization p) = ∏ p ∈ S, (1 + p) :=
-    prod_congr rfl fun p q => by rw [(mem_filter.1 q).2.2, pow_one]
-  have w : ∏ p ∈ S, p ^ n.factorization p = ∏ p ∈ S, p :=
-    prod_congr rfl fun p q => by rw [(mem_filter.1 q).2.2, pow_one]
-  rw [u] at b
-  rw [w] at s
+  have hw (f : ℕ → ℕ) : (∏ p ∈ S, f (p ^ n.factorization p)) = ∏ p ∈ S, f p :=
+    prod_congr rfl (fun p q => by rw [(mem_filter.1 q).2.2, pow_one])
+  rw [hw (fun x => 1 + x)] at b
+  rw [hw (fun x => x)] at s
   refine ⟨by omega, Nat.mem_primeFactors.2 ⟨Nat.prime_five, h5, hn.2.ne'⟩, ?_, by omega⟩
   rw [pow_succ]
   linarith
