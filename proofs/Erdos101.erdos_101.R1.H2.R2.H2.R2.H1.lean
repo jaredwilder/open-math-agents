@@ -8,7 +8,6 @@ of total degree `≤ d` by strong induction on `totalDegree F`.
 Credit: @DPS0340
 -/
 
-namespace ScratchR1H2R2H2R1H1
 
 open EuclideanGeometry MvPolynomial
 open scoped Classical Finset
@@ -110,17 +109,10 @@ private lemma factor_cover :
           · obtain ⟨G, hG, hG0⟩ := hC₂cov p hB0
             exact ⟨G, Finset.mem_union_right C₁ hG, hG0⟩
 
-theorem h1 :
-    ∀ d : ℕ, ∀ F : MvPolynomial (Fin 2) ℝ, F ≠ 0 → 4 ≤ F.totalDegree → F.totalDegree ≤ d →
-      ∃ C : Finset (MvPolynomial (Fin 2) ℝ), C.card ≤ d ∧
-        (∀ G ∈ C, Irreducible G ∧ 1 ≤ G.totalDegree ∧ G.totalDegree ≤ d ∧ G ∣ F) ∧
-        (∀ p : ℝ², eval (fun i => p i) F = 0 → ∃ G ∈ C, eval (fun i => p i) G = 0) := by
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2.H1 := by
   intro d F hF _ hdegd
   obtain ⟨C, hcard, hprop, hcov⟩ := factor_cover F.totalDegree F hF rfl
   refine ⟨C, hcard.trans hdegd, fun G hG => ?_, hcov⟩
   obtain ⟨hi, h1, hle, hdvd⟩ := hprop G hG
   exact ⟨hi, h1, hle.trans hdegd, hdvd⟩
 
-end ScratchR1H2R2H2R1H1
-
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2.H1 := ScratchR1H2R2H2R1H1.h1
