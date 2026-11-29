@@ -1,12 +1,12 @@
 {
   "source": "V41Branch-c93e.lean",
-  "source_sha256": "6f84c269152d319c64e0c1663e5a930675aa2a59b15003e42247eed223b31c17",
+  "source_sha256": "d9284b95885d6c5f4aee6403ee001315b7167af98884b6a9a09852135823a6b6",
   "interval": "even m with 2 <= m <= 1000000",
-  "verified_class_count": 80,
+  "verified_class_count": 92,
   "even_candidates": 500000,
-  "excluded_candidates": 189551,
-  "remaining_candidates": 310449,
-  "excluded_fraction": 0.379102,
+  "excluded_candidates": 195457,
+  "remaining_candidates": 304543,
+  "excluded_fraction": 0.390914,
   "classes": [
     {
       "modulus": 12,
@@ -37,8 +37,16 @@
       "forbidden_remainder": 78
     },
     {
+      "modulus": 168,
+      "forbidden_remainder": 84
+    },
+    {
       "modulus": 180,
       "forbidden_remainder": 90
+    },
+    {
+      "modulus": 204,
+      "forbidden_remainder": 102
     },
     {
       "modulus": 236,
@@ -59,6 +67,10 @@
     {
       "modulus": 384,
       "forbidden_remainder": 192
+    },
+    {
+      "modulus": 388,
+      "forbidden_remainder": 194
     },
     {
       "modulus": 408,
@@ -125,12 +137,20 @@
       "forbidden_remainder": 580
     },
     {
+      "modulus": 1188,
+      "forbidden_remainder": 594
+    },
+    {
       "modulus": 1200,
       "forbidden_remainder": 600
     },
     {
       "modulus": 1220,
       "forbidden_remainder": 610
+    },
+    {
+      "modulus": 1228,
+      "forbidden_remainder": 614
     },
     {
       "modulus": 1300,
@@ -193,8 +213,16 @@
       "forbidden_remainder": 1070
     },
     {
+      "modulus": 2212,
+      "forbidden_remainder": 1106
+    },
+    {
       "modulus": 2308,
       "forbidden_remainder": 1154
+    },
+    {
+      "modulus": 2336,
+      "forbidden_remainder": 1168
     },
     {
       "modulus": 2476,
@@ -213,6 +241,10 @@
       "forbidden_remainder": 1354
     },
     {
+      "modulus": 2828,
+      "forbidden_remainder": 1414
+    },
+    {
       "modulus": 3036,
       "forbidden_remainder": 1518
     },
@@ -221,12 +253,20 @@
       "forbidden_remainder": 1564
     },
     {
+      "modulus": 3648,
+      "forbidden_remainder": 1824
+    },
+    {
       "modulus": 3708,
       "forbidden_remainder": 1854
     },
     {
       "modulus": 3716,
       "forbidden_remainder": 1858
+    },
+    {
+      "modulus": 3852,
+      "forbidden_remainder": 1926
     },
     {
       "modulus": 3876,
@@ -305,8 +345,16 @@
       "forbidden_remainder": 3786
     },
     {
+      "modulus": 7788,
+      "forbidden_remainder": 3894
+    },
+    {
       "modulus": 7852,
       "forbidden_remainder": 3926
+    },
+    {
+      "modulus": 8116,
+      "forbidden_remainder": 4058
     },
     {
       "modulus": 8692,
