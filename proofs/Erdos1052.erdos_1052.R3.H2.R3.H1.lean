@@ -108,9 +108,7 @@ private lemma eq_ppart_of_mem_udiv {n d : ℕ}
   exact Nat.eq_of_factorization_eq hd0 (ppart_ne_zero hsub) fun q => by
     rw [factorization_of_mem_udiv h, factorization_ppart hsub]
 
-theorem h1 :
-    ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
-      0 < n ∧ ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
+theorem _root_.OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R3.H1 := by
   intro n ⟨hs, hpos⟩
   refine ⟨hpos, ?_⟩
   have hsum : ∑ d ∈ Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors, d = 2 * n := by
@@ -124,36 +122,5 @@ theorem h1 :
     (fun S hS => primeFactors_ppart (Finset.mem_powerset.mp hS))
     (fun d hd => eq_ppart_of_mem_udiv hd)).symm
 
-private lemma pow_mod_four_eq_one {p e : ℕ} (hp_odd : p % 2 = 1)
-    (hcond : Even e ∨ p % 4 = 1) : p ^ e % 4 = 1 := by
-  rcases hcond with ⟨m, rfl⟩ | hp4
-  · have hsq : (p ^ 2) % 4 = 1 := by
-      have hmod4 : p % 4 = 1 ∨ p % 4 = 3 := by omega
-      rcases hmod4 with h1 | h3
-      · rw [sq, Nat.mul_mod, h1]
-      · rw [sq, Nat.mul_mod, h3]
-    have hpow : p ^ (m + m) = (p ^ 2) ^ m := by ring
-    rw [hpow, Nat.pow_mod, hsq, one_pow]
-    rfl
-  · rw [Nat.pow_mod, hp4, one_pow]
-    rfl
-
-theorem h2 :
-    ∀ p e : ℕ, p.Prime → p ≠ 2 → (Even e ∨ p % 4 = 1) →
-      (1 + p ^ e).factorization 2 = 1 := by
-  intro p e hp hp2 hcond
-  have hp_odd : p % 2 = 1 := hp.eq_two_or_odd.resolve_left hp2
-  have hmod4 : (1 + p ^ e) % 4 = 2 := by
-    have h1 := pow_mod_four_eq_one hp_odd hcond
-    omega
-  set q := (1 + p ^ e) / 2
-  have hmul : 1 + p ^ e = 2 * q := by omega
-  have hq_odd : ¬ 2 ∣ q := by omega
-  have hq_ne : q ≠ 0 := by omega
-  rw [hmul, Nat.factorization_mul (by norm_num) hq_ne, Finsupp.add_apply,
-    Nat.Prime.factorization_self Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd hq_odd]
 
 end Scratch1052R3H2R3
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R3.H1 := Scratch1052R3H2R3.h1
