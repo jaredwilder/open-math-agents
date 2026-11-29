@@ -63,23 +63,6 @@ theorem h1_digit :
         Nat.mul_le_mul_left 2 (Nat.mul_div_le (n % p ^ (r + 1)) (p ^ r))
   exact h1_rem n p (r + 1) hp (by omega) hmul
 
-theorem h1_legendre :
-    ∀ n p j : ℕ, p.Prime → 1 ≤ j → 2 * (n / p ^ j) < (2 * n) / p ^ j → p ∣ n.centralBinom := by
-  intro n p j hp hj1 hjump
-  have hrem : p ^ j ≤ 2 * (n % p ^ j) := by
-    by_contra hlt
-    have hdiv := Nat.div_add_mod n (p ^ j)
-    have h2n_lt : 2 * n < p ^ j * (2 * (n / p ^ j) + 1) := by
-      calc
-        2 * n = 2 * (p ^ j * (n / p ^ j) + n % p ^ j) := by rw [hdiv]
-        _ = p ^ j * (2 * (n / p ^ j)) + 2 * (n % p ^ j) := by ring
-        _ < p ^ j * (2 * (n / p ^ j)) + p ^ j := by omega
-        _ = p ^ j * (2 * (n / p ^ j) + 1) := by ring
-    have hq_lt : (2 * n) / p ^ j < 2 * (n / p ^ j) + 1 :=
-      Nat.div_lt_of_lt_mul h2n_lt
-    omega
-  exact h1_rem n p j hp hj1 hrem
-
 end Scratch396R2H2H1
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1.H1 := Scratch396R2H2H1.h1_digit
