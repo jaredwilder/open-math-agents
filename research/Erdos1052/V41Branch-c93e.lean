@@ -1078,3 +1078,179 @@ private theorem no_m_4766mod9532 (m : ℕ) (P : Finset ℕ)
     (by norm_num) (by norm_num) (by decide) (by decide)
 
 #print axioms no_m_4766mod9532
+
+private theorem fortyone_budget_zero (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) :
+    (∑p∈P,(p+1).factorization 41)=0 := by
+  have h41P := forced_41_in_P m P hP E
+  have h41prime : Nat.Prime 41 := by norm_num
+  have hL1 : (2^m+1).factorization 41=0 :=
+    Nat.factorization_eq_zero_of_not_dvd (no_seed41_under_product m P hP h41P E)
+  have hL2 : (1+3^764).factorization 41=1 := by
+    simpa only [add_comm] using factor_three764_fortyone
+  have hR1 : (2^(m+1)).factorization 41=0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro h
+    have hd :41∣2 := h41prime.dvd_of_dvd_pow h
+    norm_num at hd
+  have hR2 : (3^764).factorization 41=0 := by
+    apply Nat.factorization_eq_zero_of_not_dvd
+    intro h
+    have hd :41∣3 := h41prime.dvd_of_dvd_pow h
+    norm_num at hd
+  have hRP : (∏p∈P,p).factorization 41=1 :=
+    prime_prod_q (fun p hp => (hP p hp).1) h41prime h41P
+  have hn2 : 2^m+1≠0 := by positivity
+  have hn3 : 1+3^764≠0 := by positivity
+  have hnP : ∏p∈P,(p+1)≠0 :=
+    Finset.prod_ne_zero_iff.mpr (fun p hp => by omega)
+  have hr2 : 2^(m+1)≠0 := by positivity
+  have hr3 : 3^764≠0 := by positivity
+  have hrP : ∏p∈P,p≠0 :=
+    Finset.prod_ne_zero_iff.mpr (fun p hp => (hP p hp).1.ne_zero)
+  have hf := congrArg (fun z : ℕ => z.factorization 41) E
+  rw [Nat.factorization_mul (mul_ne_zero hn2 hn3) hnP,
+      Nat.factorization_mul hn2 hn3,
+      Nat.factorization_mul (mul_ne_zero hr2 hr3) hrP,
+      Nat.factorization_mul hr2 hr3,
+      Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply, Finsupp.add_apply,
+      Nat.factorization_prod_apply (fun p hp => by omega),
+      hL1,hL2,hR1,hR2,hRP] at hf
+  omega
+
+private theorem fortyone_no_supplier (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) :
+    ∀ p∈P, ¬41∣p+1 := by
+  intro p hp hdiv
+  have hval : 1 ≤ (p+1).factorization 41 :=
+    ((by norm_num : Nat.Prime 41).dvd_iff_one_le_factorization (by omega)).mp hdiv
+  have hsup : (p+1).factorization 41 ≤ ∑q∈P,(q+1).factorization 41 :=
+    Finset.single_le_sum (f:=fun q => (q+1).factorization 41) (fun q _ => Nat.zero_le _) hp
+  have h0 := fortyone_budget_zero m P hP E
+  omega
+#print axioms fortyone_no_supplier
+
+private theorem forbidden_fortyone_residue (m : ℕ) (P : Finset ℕ)
+    (hP : ∀ p∈P, p.Prime ∧ p ≠ 2 ∧ p ≠ 3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p))
+    (q t : ℕ) (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3)
+    (h41 : 41∣q+1) (ht : 0<t)
+    (hperiod : 2^(2*t)%q=1) (hhalf : 2^t%q=q-1) :
+    m%(2*t)≠t := by
+  intro hm
+  have he : m=(2*t)*(m/(2*t))+t := by
+    have hsum := Nat.mod_add_div m (2*t)
+    omega
+  have hdiv : q∣2^m+1 := by
+    apply Nat.dvd_of_mod_eq_zero
+    rw [he,pow_add,pow_mul,Nat.add_mod,Nat.mul_mod,Nat.pow_mod,hperiod,hhalf]
+    have hq2le : 2≤q := hq.two_le
+    simp [Nat.mod_eq_of_lt (by omega : 1 < q),
+      Nat.mod_eq_of_lt (by omega : q - 1 < q),
+      Nat.sub_add_cancel (by omega : 1 ≤ q)]
+  have hqP : q∈P := prime_seed_forces_P m P q hP hq hq2 hq3 hdiv E
+  exact fortyone_no_supplier m P hP E q hqP h41
+#print axioms forbidden_fortyone_residue
+
+private theorem no_m_102mod204 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%204≠102 := by
+  exact forbidden_fortyone_residue m P hP E 409 102
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_614mod1228 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%1228≠614 := by
+  exact forbidden_fortyone_residue m P hP E 1229 614
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_1106mod2212 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%2212≠1106 := by
+  exact forbidden_fortyone_residue m P hP E 2213 1106
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_594mod1188 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%1188≠594 := by
+  exact forbidden_fortyone_residue m P hP E 2377 594
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_84mod168 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%168≠84 := by
+  exact forbidden_fortyone_residue m P hP E 3361 84
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_1926mod3852 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%3852≠1926 := by
+  exact forbidden_fortyone_residue m P hP E 3853 1926
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_1168mod2336 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%2336≠1168 := by
+  exact forbidden_fortyone_residue m P hP E 4673 1168
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_1414mod2828 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%2828≠1414 := by
+  exact forbidden_fortyone_residue m P hP E 5657 1414
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_194mod388 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%388≠194 := by
+  exact forbidden_fortyone_residue m P hP E 5821 194
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_1824mod3648 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%3648≠1824 := by
+  exact forbidden_fortyone_residue m P hP E 7297 1824
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_3894mod7788 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%7788≠3894 := by
+  exact forbidden_fortyone_residue m P hP E 7789 3894
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+private theorem no_m_4058mod8116 (m : ℕ) (P : Finset ℕ)
+    (hP : ∀p∈P, p.Prime ∧ p≠2 ∧ p≠3)
+    (E : (2^m+1)*(1+3^764)*(∏p∈P,(p+1)) =
+      2^(m+1)*3^764*(∏p∈P,p)) : m%8116≠4058 := by
+  exact forbidden_fortyone_residue m P hP E 8117 4058
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by decide) (by decide)
+
+#print axioms no_m_4058mod8116
