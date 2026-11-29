@@ -30,29 +30,11 @@ theorem h1_rem : ∀ n p j : ℕ, p.Prime → 1 ≤ j →
 
 theorem h1_digit :
     ∀ n p r : ℕ, p.Prime → p ≤ 2 * ((n / p ^ r) % p) → p ∣ n.centralBinom := by
-  intro n p r hp hdig
-  have hpr_pos : 0 < p ^ r := pow_pos hp.pos r
-  have hpr1 : p ^ (r + 1) = p ^ r * p := pow_succ p r
-  have hdiv_eq : (n / p ^ r) % p = (n % p ^ (r + 1)) / p ^ r := by
-    have hlt : (n % p ^ (r + 1)) / p ^ r < p := by
-      refine Nat.div_lt_of_lt_mul ?_
-      rw [← hpr1]
-      exact Nat.mod_lt n (pow_pos hp.pos (r + 1))
-    have hsplit : n / p ^ r = (n % p ^ (r + 1)) / p ^ r + p * (n / p ^ (r + 1)) := by
-      conv_lhs => rw [← Nat.div_add_mod n (p ^ (r + 1))]
-      rw [hpr1, Nat.mul_assoc, Nat.add_comm,
-        Nat.add_mul_div_left _ _ hpr_pos]
-    rw [hsplit, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
-  rw [hdiv_eq] at hdig
-  have hmul : p ^ (r + 1) ≤ 2 * (n % p ^ (r + 1)) := by
-    calc
-      p ^ (r + 1) = p ^ r * p := hpr1
-      _ ≤ p ^ r * (2 * ((n % p ^ (r + 1)) / p ^ r)) :=
-        Nat.mul_le_mul_left (p ^ r) hdig
-      _ = 2 * (p ^ r * ((n % p ^ (r + 1)) / p ^ r)) := by ring
-      _ ≤ 2 * (n % p ^ (r + 1)) :=
-        Nat.mul_le_mul_left 2 (Nat.mul_div_le (n % p ^ (r + 1)) (p ^ r))
-  exact h1_rem n p (r + 1) hp (by omega) hmul
+  intro n p r hp hd
+  apply h1_rem n p (r+1) hp (by omega)
+  rw [Nat.mod_pow_succ, pow_succ]
+  have h := Nat.mul_le_mul_left (p^r) hd
+  nlinarith [Nat.zero_le (n%p^r)]
 
 end Scratch396R2H2H1
 
