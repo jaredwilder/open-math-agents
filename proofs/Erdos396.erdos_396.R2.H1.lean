@@ -19,21 +19,17 @@ namespace Erdos396R2H1
 lemma val_le_of_pow_dvd_succ {p k n : ℕ} (hp : p.Prime) (hE : p ^ (k+1) ∣ n + 1) :
     ∀ m ≤ k, m ≤ n → (n - m).factorization p ≤ k := by
   intro m hm hmn
-  have h2 : k + 1 < 2 ^ (k+1) := Nat.lt_two_pow_self
-  have h3 : 2 ^ (k+1) ≤ p ^ (k+1) := Nat.pow_le_pow_left hp.two_le _
+  by_cases hzero : n-m=0
+  · simp [hzero]
   by_contra h
-  have h' : k + 1 ≤ (n - m).factorization p := by omega
-  have hpos : n - m ≠ 0 := by
-    intro h0
-    have hnm : n = m := by omega
-    subst hnm
-    have h1 : p ^ (k+1) ≤ n + 1 := Nat.le_of_dvd (by omega) hE
-    omega
-  have hd : p ^ (k+1) ∣ n - m := (hp.pow_dvd_iff_le_factorization hpos).mpr h'
-  have hsub : p ^ (k+1) ∣ (n + 1) - (n - m) := Nat.dvd_sub hE hd
-  have heq : (n + 1) - (n - m) = m + 1 := by omega
-  rw [heq] at hsub
-  have h1 : p ^ (k+1) ≤ m + 1 := Nat.le_of_dvd (by omega) hsub
+  have hd : p^(k+1) ∣ n-m := (hp.pow_dvd_iff_le_factorization hzero).mpr (by omega)
+  have hs : p^(k+1) ∣ m+1 := by
+    have hs' := Nat.dvd_sub hE hd
+    have heq : (n+1)-(n-m)=m+1 := by omega
+    rwa [heq] at hs'
+  have hle := Nat.le_of_dvd (by omega : 0 < m+1) hs
+  have hb := Nat.lt_two_pow_self (n:=k+1)
+  have hb2 := Nat.pow_le_pow_left hp.two_le (k+1)
   omega
 
 /-- Summing over the factors: the valuation of `n.descFactorial m` is at most `m * k`. -/
