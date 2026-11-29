@@ -1,0 +1,11 @@
+import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H2_R2_H1_R1
+import Mathlib
+
+/-! A complete exact Lean kernel proof of the assigned arithmetic lemma. -/
+
+open Finset
+open scoped BigOperators
+
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H2_R2_H1_R1.H2 := by
+  intro n hn
+  exact (Nat.prod_primeFactors_pow_factorization hn.ne' ).symm
