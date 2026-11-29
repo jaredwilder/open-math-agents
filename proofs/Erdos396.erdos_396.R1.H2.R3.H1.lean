@@ -24,17 +24,11 @@ lemma factorization_descFactorial_eq_sum {n m : ℕ} (h : m ≤ n) (p : ℕ) :
 lemma carries (p n : ℕ) (hp : p.Prime) :
     (Nat.centralBinom n).factorization p =
       ((Finset.Ico 1 (2 * n + 1)).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card := by
-  rw [Nat.centralBinom_eq_two_mul_choose]
-  have hlog : Nat.log p (2 * n) < 2 * n + 1 := by
-    have h := Nat.log_le_self p (2 * n)
-    omega
-  rw [Nat.factorization_choose hp (by omega) hlog]
-  congr 1
-  apply Finset.filter_congr
-  intro j _
-  have h2 : 2 * n - n = n := by omega
-  rw [h2]
-  omega
+  rw [Nat.centralBinom_eq_two_mul_choose, two_mul]
+  have h := Nat.factorization_choose' (n := n) (k := n) (b := 2*n+1) hp (by
+    have := Nat.log_le_self p (n+n)
+    omega)
+  simpa only [← two_mul] using h
 
 /-- A prime larger than k divides at most one of n, n - 1, ..., n - k. -/
 lemma not_dvd_other {n k p i j : ℕ} (hnk : k < n) (hpk : k < p)
@@ -76,9 +70,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3.H1 := by
             (not_dvd_other hkn hpk' hi₀ hj hne.symm hdiv₀)
         · intro hnot
           exact absurd hi₀ hnot
-      · have hzero : ∑ i ∈ Finset.range (k + 1), (n - i).factorization p = 0 :=
-          Finset.sum_eq_zero fun i hi =>
-            Nat.factorization_eq_zero_of_not_dvd fun hdiv => hex ⟨i, hi, hdiv⟩
-        rw [hzero]
+      · rw [Finset.sum_eq_zero (fun i hi =>
+          Nat.factorization_eq_zero_of_not_dvd (fun hd => hex ⟨i,hi,hd⟩))]
         exact Nat.zero_le _
   · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
