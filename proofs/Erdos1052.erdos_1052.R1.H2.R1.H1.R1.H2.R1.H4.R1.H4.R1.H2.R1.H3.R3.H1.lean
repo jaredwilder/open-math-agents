@@ -779,6 +779,7 @@ end Hard257
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 
+set_option maxHeartbeats 2000000 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R3.H1 := by
   refine ⟨23, ?_⟩
   intro n hn hS he32 ha16 ha24 h3 h5 h7 h13 h79 h631
@@ -789,7 +790,9 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_
   rw [Nat.factorization_def n Nat.prime_two] at E
   have he2 : 2 ≤ n.factorization 257 :=
     (hz.pow_dvd_iff_le_factorization hn.2.ne').mp ((hS 257).mpr rfl).2.2
-  have he3 : 3 ≤ n.factorization 257 := by omega
+  have he3 : 3 ≤ n.factorization 257 := by
+    clear * - he2 he32
+    omega
   have hdvd_mem : ∀ p, p.Prime → p ≠ 2 → p ≠ 257 → p ∣ n →
       p ∈ (n.primeFactors.erase 2).filter (fun r => r ∉ ({257} : Finset ℕ)) := fun p hp h2 h257 hd =>
     Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨h2,
