@@ -24,9 +24,7 @@ lemma val_le_of_pow_dvd_succ {p k n : ℕ} (hp : p.Prime) (hE : p ^ (k+1) ∣ n 
   by_contra h
   have hd : p^(k+1) ∣ n-m := (hp.pow_dvd_iff_le_factorization hzero).mpr (by omega)
   have hs : p^(k+1) ∣ m+1 := by
-    have hs' := Nat.dvd_sub hE hd
-    have heq : (n+1)-(n-m)=m+1 := by omega
-    rwa [heq] at hs'
+    convert Nat.dvd_sub hE hd using 1 <;> omega
   have hle := Nat.le_of_dvd (by omega : 0 < m+1) hs
   have hb := Nat.lt_two_pow_self (n:=k+1)
   have hb2 := Nat.pow_le_pow_left hp.two_le (k+1)
@@ -61,7 +59,7 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2.H1 := by
   · intro t p hp hpB
     dsimp only
     set M := B.factorial ^ ((k+1)^2) with hM
-    have hMt : M ≤ M * (t + 1) := Nat.le_mul_of_pos_right M (by omega)
+    have hMt : M ≤ M * (t + 1) := by nlinarith
     set n := M * (t + 1) - 1 with hn
     have hn1 : n + 1 = M * (t + 1) := by omega
     have hkn : k + 1 ≤ n := by omega
