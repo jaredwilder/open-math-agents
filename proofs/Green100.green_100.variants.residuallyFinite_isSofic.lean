@@ -19,6 +19,6 @@ theorem OMA.solution : type_of% @Green100.green_100.variants.residuallyFinite_is
     simp [hammingDistNorm, h], fun x hx y hy z => ?_⟩
   have h (i) : θ x i ≠ θ y i := fun hi => k ⟨(x, y), Finset.mem_offDiag.2 ⟨hx, hy, z⟩⟩
     (congrFun (by simpa [θ, Equiv.permCongr_apply] using e.injective hi) _)
-  simp [hammingDistNorm, hammingDist, h, Nat.card_pos.ne']
+  simp [hammingDistNorm, hammingDist, h]
   norm_num
 
